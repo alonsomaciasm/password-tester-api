@@ -8,13 +8,13 @@ Microservicio de alta velocidad diseñado desde los principios de **Privacy-by-D
 
 ---
 
-## 🔒 ¿Cómo funciona el modelo de $k$-Anonymity y Cero Conocimiento?
+## 🔒 ¿Cómo funciona el modelo de k-Anonymity y Cero Conocimiento?
 
-Para proteger la privacidad del usuario, la API implementa el modelo de **$k$-Anonymity** (desarrollado originalmente por Troy Hunt para *Have I Been Pwned*):
+Para proteger la privacidad del usuario, la API implementa el modelo de **k-Anonymity** (desarrollado originalmente por Troy Hunt para *Have I Been Pwned*):
 
 1. **Sin Contraseñas en Texto Plano**: La contraseña **NUNCA** sale del dispositivo del usuario ni se envía por la red.
 2. **K-Prefix Hashing**: El cliente calcula el hash SHA-256 localmente (ej. `21BD10018A45C4D1...`) y consulta únicamente los **primeros 5 caracteres hexadecimales del hash** (`GET /api/v1/pwned/range/21BD1`).
-3. **Anonimato en la Multitud ($k$)**: Existen más de $1.04$ millones de prefijos posibles. La API responde con la lista de sufijos coincidentes con ese prefijo. **La API jamás sabe cuál de todas las contraseñas del grupo pertenecía al usuario**.
+3. **Anonimato en la Multitud (k)**: Existen más de $1.04$ millones de prefijos posibles. La API responde con la lista de sufijos coincidentes con ese prefijo. **La API jamás sabe cuál de todas las contraseñas del grupo pertenecía al usuario**.
 4. **Verificación Local**: La comparación final se realiza exclusivamente en el dispositivo del cliente.
 
 ---
@@ -22,7 +22,7 @@ Para proteger la privacidad del usuario, la API implementa el modelo de **$k$-An
 ## 🎯 Características Principales
 
 
-- **Privacidad Absoluta ($k$-Anonymity)**: La contraseña **NUNCA** viaja en texto plano a la API. El cliente genera localmente el hash SHA-256 y envía únicamente los primeros 5 caracteres hexadecimales (`GET /api/v1/pwned/range/{prefix}`).
+- **Privacidad Absoluta (k-Anonymity)**: La contraseña **NUNCA** viaja en texto plano a la API. El cliente genera localmente el hash SHA-256 y envía únicamente los primeros 5 caracteres hexadecimales (`GET /api/v1/pwned/range/{prefix}`).
 - **Cálculo de Entropía ($E = L \cdot \log_2 R$)**: Endpoint para evaluar la fortaleza de aleatoriedad en bits conforme al estándar **NIST SP 800-63B** (`POST /api/v1/strength/assess`).
 - **Generador de Passphrases Seguras**: Endpoint para crear frases de contraseña memorables y de alta entropía (`POST /api/v1/generate/passphrase`).
 - **Motores de Búsqueda Alternables (`SEARCH_ENGINE`)**:
@@ -35,7 +35,7 @@ Para proteger la privacidad del usuario, la API implementa el modelo de **$k$-An
 
 ---
 
-## 📊 Resultados de Benchmark Científico y Rendimiento ($N = 1,000,000$)
+## 📊 Resultados de Benchmark y Rendimiento ($N = 1,000,000$)
 
 Evaluación experimental realizada sobre el conjunto de datos de **1,000,000 de contraseñas** (`SecLists xato-1M`) en un contenedor Docker con **1 GB RAM** y **2 vCPUs**:
 
