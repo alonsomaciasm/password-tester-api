@@ -1,0 +1,72 @@
+MIT License
+
+Copyright (c) 2026 MC. José Alonso Macías Montoya / Universidad Politécnica de Chiapas
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice, this permission notice, and the following conditions
+shall be included in all copies or substantial portions of the Software:
+
+1. ATRIBUCIÓN DE AUTORÍA: En caso de utilizar, modificar, publicar o redistribuir 
+   este código o API en otros proyectos académicos, comerciales o de software libre, 
+   se solicita mantener la debida mención o atribución de autoría al MC. José Alonso 
+   Macías Montoya y a la Universidad Politécnica de Chiapas.
+
+2. CUMPLIMIENTO LFPDPPP (MÉXICO) Y PROTECCIÓN DE DATOS: Esta API ha sido diseñada 
+   bajo arquitectura Stateless (Sin Persistencia). Todo el procesamiento de datos 
+   se efectúa en memoria volátil únicamente durante el ciclo de solicitud/respuesta. 
+   Cualquier persona física o moral que despliegue o aloje esta API hacia terceros 
+   asume de forma exclusiva el carácter de "Responsable del Tratamiento de Datos Personales" 
+   en apego a la LFPDPPP y disposiciones del INAI.
+
+3. DESLINDE DE RESPONSABILIDAD: El autor (MC. José Alonso Macías Montoya) y la 
+   Universidad Politécnica de Chiapas quedan completamente liberados de cualquier 
+   responsabilidad legal, civil, administrativa, penal o comercial derivada del uso, 
+   mal uso, almacenamiento indebido o tratamiento no autorizado de información que 
+   realicen terceros utilizando esta herramienta.
+
+4. ATRIBUCIÓN Y LICENCIAS DE RECURSOS Y DICCIONARIOS DE TERCEROS:
+   Esta aplicación integra y/o consume los siguientes proyectos y conjuntos de datos 
+   de código abierto bajo sus respectivas licencias permisivas:
+
+   a) SecLists Password Dictionaries (SecLists):
+      - Autor / Mantenedor: Daniel Miessler, Jason Haddix y colaboradores.
+      - Repositorio: https://github.com/danielmiessler/SecLists
+      - Licencia: MIT License (Copyright (c) Daniel Miessler).
+      - Uso: Proveedor del diccionario de contraseñas expuestas (1,000,000 de entradas).
+
+   b) EFF Short & Long Wordlists (Passphrases):
+      - Autor / Mantenedor: Electronic Frontier Foundation (EFF).
+      - Enlace: https://www.eff.org/deeplinks/2016/07/new-wordlists-random-passphrases
+      - Licencia: Creative Commons Attribution 3.0 US (CC BY 3.0 US).
+      - Uso: Diccionarios de palabras seguras para la generación de frases de contraseña (NIST SP 800-63B).
+
+   c) zxcvbn (Password Strength Estimator):
+      - Autor: Dropbox, Inc. (Dan Wheeler).
+      - Licencia: MIT License (Copyright (c) 2012 Dropbox, Inc.).
+      - Uso: Estimación heurística y detección de patrones en contraseñas.
+
+   d) Google Fonts (Inter, Outfit, JetBrains Mono):
+      - Licencia: SIL Open Font License 1.1 / Apache License 2.0.
+      - Uso: Tipografía y presentación gráfica en el Dashboard Web.
+
+   e) Frameworks y Librerías Backend (FastAPI, Starlette, Pydantic, Uvicorn, APScheduler, SlowAPI, Loguru, Prometheus Instrumentator):
+      - Licencia: MIT License / BSD License.
+      - Uso: Servidor web asíncrono, validación de esquemas, Rate Limiting, programación de tareas y telemetría de métricas.
+
+   f) Componentes de Infraestructura y Ejecución (Python Runtime, Docker, NGINX, HAProxy):
+      - Licencia: Python Software Foundation License (PSFL), BSD 2-Clause License, GPLv2 / LGPLv2.1.
+      - Uso: Entorno de ejecución asíncrono, contenedorización hardened y proxy inverso para balanceo de carga.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

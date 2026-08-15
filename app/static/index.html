@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Tester API - Enterprise Security Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #090d16;
+            --bg-sidebar: #0f172a;
+            --bg-card: rgba(15, 23, 42, 0.75);
+            --bg-input: rgba(7, 11, 22, 0.85);
+            
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-active: rgba(56, 189, 248, 0.4);
+            
+            --primary: #38bdf8;
+            --primary-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            --accent-purple: #a855f7;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #f43f5e;
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            
+            --font-title: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+
+        body.light-theme {
+            --bg-body: #f8fafc;
+            --bg-sidebar: #ffffff;
+            --bg-card: rgba(255, 255, 255, 0.85);
+            --bg-input: #ffffff;
+            --border-subtle: rgba(0, 0, 0, 0.08);
+            --border-active: rgba(56, 189, 248, 0.6);
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --text-dim: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-body);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 242, 254, 0.08) 0px, transparent 40%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.08) 0px, transparent 40%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar Navigation */
+        aside {
+            width: 280px;
+            background: var(--bg-sidebar);
+            border-right: 1px solid var(--border-subtle);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 8px 20px rgba(0, 242, 254, 0.3);
+        }
+
+        .brand-text h1 {
+            font-family: var(--font-title);
+            font-size: 1.35rem;
+            font-weight: 800;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #ffffff 40%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-text span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.9rem 1.1rem;
+            color: var(--text-muted);
+            font-family: var(--font-title);
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .nav-link:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-link.active {
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--primary);
+            border-color: rgba(56, 189, 248, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-icon {
+            font-size: 1.15rem;
+        }
+
+        .system-status-card {
+            background: rgba(7, 11, 22, 0.6);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 1rem;
+        }
+
+        .status-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .pulse-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--success);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--success);
+            animation: blink 1.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Main Workspace Container */
+        main {
+            flex: 1;
+            padding: 2.5rem 3rem;
+            overflow-y: auto;
+            max-width: 1200px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title h2 {
+            font-family: var(--font-title);
+            font-size: 1.8rem;
+            font-weight: 800;
+        }
+
+        .page-title p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.2rem;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-secondary {
+            padding: 0.6rem 1.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-family: var(--font-title);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+        }
+
+        /* Card Section Panels */
+        .panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Grid Controls & Inputs */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            padding-right: 3rem;
+            background: var(--bg-input);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-family: var(--font-code);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.25s;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.15);
+            background: rgba(7, 11, 22, 0.95);
+        }
+
+        .btn-eye {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .btn-eye:hover { color: var(--primary); }
+
+        /* Quick Test Chips */
+        .chip-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-family: var(--font-code);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Action Primary Buttons */
+        .btn-primary {
+            padding: 1rem 1.75rem;
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 12px;
+            color: #070b16;
+            font-family: var(--font-title);
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            box-shadow: 0 8px 25px rgba(0, 242, 254, 0.25);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(0, 242, 254, 0.4);
+        }
+
+        .btn-primary:active { transform: translateY(0); }
+
+        /* Privacy Diagram Breakdown */
+        .diagram-panel {
+            background: rgba(7, 11, 22, 0.7);
+            border: 1px dashed var(--border-active);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .diagram-header {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+        }
+
+        .diagram-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        .diagram-card {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 1.1rem;
+        }
+
+        .diagram-card.sent {
+            border-color: rgba(56, 189, 248, 0.4);
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .diagram-card.kept {
+            border-color: rgba(168, 85, 247, 0.4);
+            background: rgba(168, 85, 247, 0.05);
+        }
+
+        .card-tag {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 0.4rem;
+        }
+
+        .card-tag.sent { color: var(--primary); }
+        .card-tag.kept { color: var(--accent-purple); }
+
+        .hash-code {
+            font-family: var(--font-code);
+            font-size: 1.05rem;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        /* Result Alerts */
+        .alert-result {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            border-radius: 14px;
+            display: none;
+        }
+
+        .alert-result.safe {
+            display: block;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+        }
+
+        .alert-result.danger {
+            display: block;
+            background: rgba(244, 63, 94, 0.12);
+            border: 1px solid rgba(244, 63, 94, 0.4);
+            color: #fca5a5;
+        }
+
+        .alert-title {
+            font-family: var(--font-title);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        /* Language Card Selector */
+        .lang-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+        }
+
+        .lang-btn {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            font-family: var(--font-title);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .lang-btn:hover { border-color: var(--primary); }
+
+        .lang-btn.active {
+            background: rgba(56, 189, 248, 0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+        }
+
+        /* Output Passphrase Display */
+        .passphrase-output-card {
+            background: rgba(7, 11, 22, 0.9);
+            border: 1px solid var(--border-active);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            display: none;
+        }
+
+        .output-text {
+            font-family: var(--font-code);
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--primary);
+            word-break: break-all;
+            margin-bottom: 0.75rem;
+            text-shadow: 0 0 25px rgba(56, 189, 248, 0.4);
+        }
+
+        /* Entropy Gauges & Checklist */
+        .gauge-track {
+            height: 16px;
+            background: var(--bg-input);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            margin: 1rem 0;
+            padding: 2px;
+        }
+
+        .gauge-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 8px;
+            transition: width 0.4s ease, background 0.4s ease;
+        }
+
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .check-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            padding: 0.85rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            text-align: center;
+            color: var(--text-dim);
+            transition: all 0.3s;
+        }
+
+        .check-card.valid {
+            border-color: var(--success);
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+            font-weight: 600;
+        }
+
+        /* Stats Metric Cards */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(7, 11, 22, 0.7);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-num {
+            font-family: var(--font-title);
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 0.5rem;
+        }
+
+        .toast-msg {
+            position: fixed;
+            bottom: 2.5rem;
+            right: 2.5rem;
+            background: var(--success);
+            color: #070b16;
+            padding: 1rem 1.75rem;
+            border-radius: 12px;
+            font-family: var(--font-title);
+            font-weight: 700;
+            box-shadow: 0 10px 35px rgba(16, 185, 129, 0.4);
+            display: none;
+            animation: slideUp 0.3s ease;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Left Navigation -->
+    <aside>
+        <div>
+            <div class="brand">
+                <div class="brand-logo">🛡️</div>
+                <div class="brand-text">
+                    <h1>Password Tester</h1>
+                    <span>SECURITY & PRIVACY API</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <div class="nav-link active" onclick="showTab('tab-pwned', this)">
+                    <span class="nav-icon">🔍</span>
+                    <span>Pwned Checker</span>
+                </div>
+                <div class="nav-link" onclick="showTab('tab-passphrase', this)">
+                    <span class="nav-icon">🎲</span>
+                    <span>Passphrase Generator</span>
+                </div>
+                <div class="nav-link" onclick="showTab('tab-strength', this)">
+                    <span class="nav-icon">📊</span>
+                    <span>Entropía NIST</span>
+                </div>
+                <div class="nav-link" onclick="showTab('tab-stats', this)">
+                    <span class="nav-icon">📈</span>
+                    <span>Monitor Servidor</span>
+                </div>
+            </nav>
+        </div>
+
+        <div class="system-status-card">
+            <div class="status-header">
+                <span>ESTADO DEL CLÚSTER</span>
+                <div class="pulse-indicator">
+                    <div class="dot"></div>
+                    <span>ONLINE</span>
+                </div>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">
+                Motor: <strong style="color: var(--primary);" id="sb-engine">binary_mmap</strong> <br>
+                RAM: <strong style="color: var(--success);" id="sb-ram">374.45 MB</strong>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main>
+        <div class="top-bar">
+            <div class="page-title">
+                <h2 id="title-text">Verificador de Exposición k-Anonymity</h2>
+                <p id="desc-text">Evaluación de contraseñas filtradas bajo el principio Zero-Knowledge.</p>
+            </div>
+            <div class="top-actions">
+                <button class="btn-secondary" onclick="toggleTheme()" id="theme-toggle-btn">
+                    <span id="theme-icon">🌙</span> <span id="theme-text">Modo Claro</span>
+                </button>
+                <a href="/docs" target="_blank" class="btn-secondary">📑 Swagger OpenAPI</a>
+                <a href="/metrics" target="_blank" class="btn-secondary">📊 Prometheus</a>
+            </div>
+        </div>
+
+        <!-- PANEL 1: PWNED CHECKER -->
+        <section id="tab-pwned" class="panel active">
+            <div class="form-group">
+                <div class="form-label">
+                    <span>Ingresa una Contraseña para Evaluar:</span>
+                    <span style="color: var(--primary); font-family: var(--font-code);">[SHA-256 Client-Side]</span>
+                </div>
+                <div class="input-box">
+                    <input type="password" id="input-pwd" class="input-field" placeholder="Escribe aquí tu contraseña..." oninput="onPasswordType()">
+                    <button class="btn-eye" onclick="toggleVisibility('input-pwd')">👁️</button>
+                </div>
+                <div class="chip-group">
+                    <span style="font-size: 0.75rem; color: var(--text-dim); font-weight: 600;">Probar Famosas:</span>
+                    <button class="chip" onclick="quickSet('123456')">123456</button>
+                    <button class="chip" onclick="quickSet('password')">password</button>
+                    <button class="chip" onclick="quickSet('admin123')">admin123</button>
+                    <button class="chip" onclick="quickSet('FraseUnicaSegura2026!')">FraseUnicaSegura2026!</button>
+                </div>
+            </div>
+
+            <!-- Privacy Breakdown Diagram -->
+            <div class="diagram-panel" id="privacy-diagram">
+                <div class="diagram-header">🔬 Prueba Técnica Cero Conocimiento (Descomposición SHA-256):</div>
+                <div class="diagram-columns">
+                    <div class="diagram-card sent">
+                        <div class="card-tag sent">1. Prefijo ENVIADO a la API (5 hex)</div>
+                        <div class="hash-code" id="code-prefix" style="color: var(--primary);">-</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">Servidor busca entre ~1,000 coincidencias anonymized</div>
+                    </div>
+                    <div class="diagram-card kept">
+                        <div class="card-tag kept">2. Sufijo PRIVADO (Retenido en Navegador)</div>
+                        <div class="hash-code" id="code-suffix" style="color: var(--accent-purple);">-</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem;">Comparado localmente en tu cliente</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+                <button class="btn-primary" onclick="verifyPwnedRange()">
+                    <span>🔍 Consultar Exposición con k-Anonymity</span>
+                </button>
+            </div>
+
+            <div id="result-banner" class="alert-result"></div>
+        </section>
+
+        <!-- PANEL 2: PASSPHRASE GENERATOR -->
+        <section id="tab-passphrase" class="panel">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Idioma del Diccionario:</label>
+                    <div class="lang-grid">
+                        <div class="lang-btn active" onclick="setLang('es', this)">🇪🇸 ES</div>
+                        <div class="lang-btn" onclick="setLang('en', this)">🇺🇸 EN</div>
+                        <div class="lang-btn" onclick="setLang('fr', this)">🇫🇷 FR</div>
+                        <div class="lang-btn" onclick="setLang('de', this)">🇩🇪 DE</div>
+                        <div class="lang-btn" onclick="setLang('pt', this)">🇵🇹 PT</div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="form-label">
+                        <span>Cantidad de Palabras:</span>
+                        <span id="lbl-wc" style="color: var(--primary); font-weight: 700;">4 Palabras</span>
+                    </div>
+                    <input type="range" min="3" max="6" value="4" class="input-field" style="padding: 0.5rem; cursor: pointer;" oninput="onWordCountChange(this.value)">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Separador:</label>
+                    <select id="sel-sep" class="input-field" style="padding: 0.85rem 1rem;">
+                        <option value="-">Guion Alto ( - )</option>
+                        <option value="_">Guion Bajo ( _ )</option>
+                        <option value=".">Punto ( . )</option>
+                        <option value=" ">Espacio (   )</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-top: 1.5rem;">
+                    <input type="checkbox" id="chk-num" checked style="width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer;">
+                    <label for="chk-num" style="cursor: pointer; font-size: 0.95rem; font-weight: 600;">Agregar Número Aleatorio Final</label>
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="generatePassphrase()">
+                <span>🎲 Generar Frase de Contraseña Segura</span>
+            </button>
+
+            <div class="passphrase-output-card" id="passphrase-output">
+                <div class="output-text" id="out-passphrase">-</div>
+                <div style="font-size: 0.9rem; color: var(--text-muted);" id="out-meta">-</div>
+                <button class="btn-secondary" style="margin-top: 1.25rem; padding: 0.75rem 1.75rem;" onclick="copyPassphrase()">
+                    <span>📋 Copiar al Portapapeles</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- PANEL 3: STRENGTH EVALUATOR -->
+        <section id="tab-strength" class="panel">
+            <div class="form-group">
+                <div class="form-label">
+                    <span>Escribe una Contraseña para Evaluar Entropía:</span>
+                </div>
+                <div class="input-box">
+                    <input type="text" id="input-strength" class="input-field" placeholder="Ej: MiP@ssw0rdCriptogr&fica2026" oninput="onStrengthType()">
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+                <div class="form-label">
+                    <span>Bits de Entropía Medidos: <strong id="lbl-bits" style="color: var(--primary);">0.0 bits</strong></span>
+                    <span id="lbl-level" style="font-weight: 700;">-</span>
+                </div>
+                <div class="gauge-track">
+                    <div class="gauge-fill" id="gauge-fill"></div>
+                </div>
+            </div>
+
+            <div class="checklist-grid">
+                <div class="check-card" id="c-lower">abc Minúsculas (+26)</div>
+                <div class="check-card" id="c-upper">ABC Mayúsculas (+26)</div>
+                <div class="check-card" id="c-digits">123 Números (+10)</div>
+                <div class="check-card" id="c-symbols">!@# Símbolos (+32)</div>
+            </div>
+        </section>
+
+        <!-- PANEL 4: SERVER MONITOR -->
+        <section id="tab-stats" class="panel">
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">Motor de Búsqueda</div>
+                    <div class="stat-num" id="stat-engine-val" style="font-size: 1.3rem;">-</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">Consumo RAM</div>
+                    <div class="stat-num" id="stat-ram-val">-</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">Buckets Indizados</div>
+                    <div class="stat-num">256</div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size: 0.85rem; color: var(--text-muted);">Autenticación API</div>
+                    <div class="stat-num" id="stat-auth-val" style="font-size: 1.1rem;">-</div>
+                </div>
+            </div>
+
+            <div class="diagram-panel" style="display: block;">
+                <div class="diagram-header">🌐 URL del Diccionario de Contraseñas Activo:</div>
+                <p id="stat-dict-url" style="font-family: var(--font-code); word-break: break-all; color: var(--text-muted); font-size: 0.85rem;">-</p>
+            </div>
+
+            <div style="margin-top: 1.5rem; text-align: right;">
+                <button class="btn-secondary" onclick="fetchServerStats()">
+                    <span>🔄 Actualizar Métricas del Servidor</span>
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast-msg" id="toast">¡Copiado con éxito al portapapeles!</div>
+
+    <script>
+        let selectedLang = 'es';
+        let fullHashHex = '';
+        let prefixStr = '';
+        let suffixStr = '';
+
+        const pageTitles = {
+            'tab-pwned': { title: 'Verificador de Exposición k-Anonymity', desc: 'Evaluación de contraseñas filtradas bajo el principio Zero-Knowledge.' },
+            'tab-passphrase': { title: 'Generador Criptográfico de Passphrases', desc: 'Crea frases memorables de alta entropía según la especificación NIST SP 800-63B.' },
+            'tab-strength': { title: 'Evaluador de Entropía de Shannon', desc: 'Calcula los bits teóricos de aleatoriedad pura (E = L * log2 R) y nivel de seguridad.' },
+            'tab-stats': { title: 'Monitor de Infraestructura del Servidor', desc: 'Métricas de consumo de memoria RAM y subsistema cgroups v2 del contenedor Docker.' }
+        };
+
+        function showTab(tabId, elem) {
+            document.querySelectorAll('.nav-link').forEach(n => n.classList.remove('active'));
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+
+            elem.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+
+            const info = pageTitles[tabId];
+            if (info) {
+                document.getElementById('title-text').innerText = info.title;
+                document.getElementById('desc-text').innerText = info.desc;
+            }
+
+            if (tabId === 'tab-stats') {
+                fetchServerStats();
+            }
+        }
+
+        function toggleVisibility(id) {
+            const el = document.getElementById(id);
+            el.type = el.type === 'password' ? 'text' : 'password';
+        }
+
+        function quickSet(pwd) {
+            document.getElementById('input-pwd').value = pwd;
+            onPasswordType();
+            verifyPwnedRange();
+        }
+
+        async function onPasswordType() {
+            const pwd = document.getElementById('input-pwd').value;
+            const diag = document.getElementById('privacy-diagram');
+            const alertBanner = document.getElementById('result-banner');
+
+            if (!pwd) {
+                diag.style.display = 'none';
+                alertBanner.style.display = 'none';
+                prefixStr = '';
+                suffixStr = '';
+                return;
+            }
+
+            const enc = new TextEncoder();
+            const hashBuffer = await crypto.subtle.digest('SHA-256', enc.encode(pwd));
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            fullHashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+
+            prefixStr = fullHashHex.substring(0, 5);
+            suffixStr = fullHashHex.substring(5);
+
+            document.getElementById('code-prefix').innerText = prefixStr;
+            document.getElementById('code-suffix').innerText = suffixStr;
+            diag.style.display = 'block';
+        }
+
+        async function verifyPwnedRange() {
+            if (!prefixStr) {
+                alert("Por favor ingresa una contraseña primero.");
+                return;
+            }
+
+            const banner = document.getElementById('result-banner');
+            banner.style.display = 'none';
+
+            try {
+                const res = await fetch(`/api/v1/pwned/range/${prefixStr}`);
+                if (!res.ok) throw new Error("Error en la respuesta del servidor.");
+
+                const matches = await res.json();
+                const count = matches[suffixStr] || 0;
+
+                if (count > 0) {
+                    banner.className = 'alert-result danger';
+                    banner.innerHTML = `
+                        <div class="alert-title">⚠️ ¡Contraseña Filtrada y Comprometida!</div>
+                        <p>Esta contraseña ha sido encontrada <strong>${count.toLocaleString()} veces</strong> en filtraciones masivas de seguridad.</p>
+                        <p style="font-size: 0.85rem; margin-top: 0.4rem; opacity: 0.9;">Recomendación: Reemplázala inmediatamente por una passphrase única.</p>
+                    `;
+                } else {
+                    banner.className = 'alert-result safe';
+                    banner.innerHTML = `
+                        <div class="alert-title">✅ Contraseña No Detectada</div>
+                        <p>Esta contraseña no fue encontrada en el diccionario de 1,000,000 de contraseñas expuestas evaluado.</p>
+                    `;
+                }
+            } catch (err) {
+                alert("Error al verificar: " + err.message);
+            }
+        }
+
+        // Passphrase Generator
+        function setLang(lang, elem) {
+            document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+            elem.classList.add('active');
+            selectedLang = lang;
+        }
+
+        function onWordCountChange(val) {
+            document.getElementById('lbl-wc').innerText = `${val} Palabras`;
+        }
+
+        async function generatePassphrase() {
+            const wc = parseInt(document.querySelector('input[type="range"]').value);
+            const sep = document.getElementById('sel-sep').value;
+            const incNum = document.getElementById('chk-num').checked;
+
+            try {
+                const res = await fetch('/api/v1/generate/passphrase', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        word_count: wc,
+                        language: selectedLang,
+                        include_number: incNum,
+                        separator: sep
+                    })
+                });
+
+                const data = await res.json();
+                document.getElementById('out-passphrase').innerText = data.passphrase;
+                document.getElementById('out-meta').innerText = `Entropía Calculada: ${data.entropy_bits} bits | Idioma: ${data.language.toUpperCase()} | Palabras: ${data.word_count}`;
+                document.getElementById('passphrase-output').style.display = 'block';
+            } catch (err) {
+                alert("Error al generar frase: " + err.message);
+            }
+        }
+
+        function copyPassphrase() {
+            const txt = document.getElementById('out-passphrase').innerText;
+            navigator.clipboard.writeText(txt);
+            showToast();
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2200);
+        }
+
+        // Strength Live Analyzer
+        function onStrengthType() {
+            const pwd = document.getElementById('input-strength').value;
+            const fill = document.getElementById('gauge-fill');
+            const bitsLbl = document.getElementById('lbl-bits');
+            const lvlLbl = document.getElementById('lbl-level');
+
+            if (!pwd) {
+                fill.style.width = '0%';
+                bitsLbl.innerText = '0.0 bits';
+                lvlLbl.innerText = '-';
+                lvlLbl.style.color = 'var(--text-muted)';
+                resetChecks();
+                return;
+            }
+
+            let pool = 0;
+            const hasLower = /[a-z]/.test(pwd);
+            const hasUpper = /[A-Z]/.test(pwd);
+            const hasDigits = /[0-9]/.test(pwd);
+            const hasSymbols = /[^a-zA-Z0-9]/.test(pwd);
+
+            if (hasLower) pool += 26;
+            if (hasUpper) pool += 26;
+            if (hasDigits) pool += 10;
+            if (hasSymbols) pool += 32;
+
+            toggleCheckCard('c-lower', hasLower);
+            toggleCheckCard('c-upper', hasUpper);
+            toggleCheckCard('c-digits', hasDigits);
+            toggleCheckCard('c-symbols', hasSymbols);
+
+            const bits = pwd.length * (pool > 0 ? Math.log2(pool) : 0);
+            bitsLbl.innerText = `${bits.toFixed(1)} bits`;
+
+            const pct = Math.min((bits / 80) * 100, 100);
+            fill.style.width = `${pct}%`;
+
+            if (bits < 28) {
+                fill.style.background = 'var(--danger)';
+                lvlLbl.innerText = 'DÉBIL (WEAK)';
+                lvlLbl.style.color = 'var(--danger)';
+            } else if (bits < 40) {
+                fill.style.background = 'var(--warning)';
+                lvlLbl.innerText = 'MODERADA';
+                lvlLbl.style.color = 'var(--warning)';
+            } else if (bits < 60) {
+                fill.style.background = 'var(--primary)';
+                lvlLbl.innerText = 'FUERTE (STRONG)';
+                lvlLbl.style.color = 'var(--primary)';
+            } else {
+                fill.style.background = 'var(--success)';
+                lvlLbl.innerText = 'MUY FUERTE';
+                lvlLbl.style.color = 'var(--success)';
+            }
+        }
+
+        function toggleCheckCard(id, active) {
+            const c = document.getElementById(id);
+            if (active) c.classList.add('valid');
+            else c.classList.remove('valid');
+        }
+
+        function resetChecks() {
+            ['c-lower', 'c-upper', 'c-digits', 'c-symbols'].forEach(id => {
+                document.getElementById(id).classList.remove('valid');
+            });
+        }
+
+        // Server Stats
+        async function fetchServerStats() {
+            try {
+                const res = await fetch('/api/v1/stats');
+                const data = await res.json();
+
+                document.getElementById('stat-engine-val').innerText = data.search_engine;
+                document.getElementById('stat-auth-val').innerText = data.require_api_key_auth ? 'Requerida' : 'Pública';
+                document.getElementById('stat-dict-url').innerText = data.dictionary_url;
+                document.getElementById('sb-engine').innerText = data.search_engine;
+
+                if (data.resource_usage) {
+                    const ramTxt = `${data.resource_usage.ram_usage_mb} MB (${data.resource_usage.ram_percent}%)`;
+                    document.getElementById('stat-ram-val').innerText = ramTxt;
+                    document.getElementById('sb-ram').innerText = ramTxt;
+                }
+            } catch (err) {
+                console.error("Error al obtener estadísticas:", err);
+            }
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-theme');
+            const isLight = document.body.classList.contains('light-theme');
+            document.getElementById('theme-icon').innerText = isLight ? '☀️' : '🌙';
+            document.getElementById('theme-text').innerText = isLight ? 'Modo Oscuro' : 'Modo Claro';
+        }
+
+        // Initial Load
+        fetchServerStats();
+    </script>
+</body>
+</html>

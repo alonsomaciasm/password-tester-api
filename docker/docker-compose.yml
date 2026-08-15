@@ -1,0 +1,40 @@
+services:
+  api:
+
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        # Hace coincidir los permisos de usuario y grupo dentro del contenedor 
+        # con tu usuario no-root del Host Linux (evita carpetas creadas por root)
+        USER_ID: ${UID:-1000}
+        GROUP_ID: ${GID:-1000}
+    container_name: password_tester_api
+    restart: always
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+    volumes:
+      - ../data:/app/data:rw
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    env_file:
+      - ../.env
+    environment:
+      - PROJECT_NAME=Password Tester API
+      - API_V1_STR=/api/v1
+      - TZ=${TZ:-America/Mexico_City}
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1024M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+

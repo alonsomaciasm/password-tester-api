@@ -1,0 +1,19 @@
+# Entorno virtual y cachés de Python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Archivos de Datos y Registros (Host Storage)
+data/passwords_raw.txt
+data/index/
+data/logs/
+*.log
+
+# Archivos de Entorno y Secretos
+.env
+
+# Archivos de Sistema Operativo
+.DS_Store
+Thumbs.db
+
