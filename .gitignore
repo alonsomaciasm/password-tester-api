@@ -13,7 +13,17 @@ data/logs/
 # Archivos de Entorno y Secretos
 .env
 
-# Archivos de Sistema Operativo
+# Archivos de Sistema Operativo y Editores
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+
+# Borradores de Artículos Científicos, Evidencias y Archivos Temporales / Scratch
+docs/*_draft.md
+docs/evidencias/
+scratch/
+temp_benchmarks/
+*.tmp
+
 

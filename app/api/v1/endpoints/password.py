@@ -169,3 +169,30 @@ def reload_dictionary_admin():
         "status": "accepted",
         "message": "Proceso de descarga e indización iniciado en segundo plano. Consulta el avance en GET /admin/download-status."
     }
+
+from fastapi.responses import Response
+from app.services.report_generator import generate_admin_pdf_report
+
+@router.get("/admin/export-pdf-report", summary="Exportar reporte ejecutivo en PDF (Requiere X-Admin-Token)", dependencies=[Depends(verify_admin_token)])
+def export_pdf_report():
+    if not getattr(settings, "ENABLE_PDF_EXPORTS", True):
+        raise HTTPException(status_code=403, detail="La exportación de reportes en PDF se encuentra deshabilitada en la configuración (ENABLE_PDF_EXPORTS=false).")
+
+    bucket_files = [f for f in os.listdir(settings.INDEX_DIR) if f.endswith(".txt")] if os.path.exists(settings.INDEX_DIR) else []
+    stats_data = {
+        "project_name": settings.PROJECT_NAME,
+        "version": settings.VERSION,
+        "search_engine": settings.SEARCH_ENGINE,
+        "storage_format": getattr(settings, "STORAGE_FORMAT", "text"),
+        "filter_engine": getattr(settings, "FILTER_ENGINE", "bloom"),
+        "log_engine": getattr(settings, "LOG_ENGINE", "structlog"),
+        "require_api_key_auth": settings.REQUIRE_API_KEY,
+        "total_sharded_buckets": len(bucket_files)
+    }
+
+    pdf_bytes = generate_admin_pdf_report(stats_data)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": "attachment; filename=password_tester_api_report.pdf"}
+    )

@@ -55,9 +55,9 @@ shall be included in all copies or substantial portions of the Software:
       - Licencia: SIL Open Font License 1.1 / Apache License 2.0.
       - Uso: Tipografía y presentación gráfica en el Dashboard Web.
 
-   e) Frameworks y Librerías Backend (FastAPI, Starlette, Pydantic, Uvicorn, APScheduler, SlowAPI, Loguru, Prometheus Instrumentator):
-      - Licencia: MIT License / BSD License.
-      - Uso: Servidor web asíncrono, validación de esquemas, Rate Limiting, programación de tareas y telemetría de métricas.
+   e) Frameworks, Motores y Librerías Backend (FastAPI, Starlette, Pydantic, Granian, Uvicorn, orjson, MCP SDK, async-lru, structlog, msgpack, reportlab, cuckoo-filter, APScheduler, SlowAPI, Loguru, Prometheus Instrumentator, pytest-asyncio):
+      - Licencia: MIT License / Apache License 2.0 / BSD License.
+      - Uso: Servidor web asíncrono en Rust (Granian), serialización rápida C/Rust (orjson), protocolo de herramientas para agentes IA (MCP), caché in-memory L1 (async-lru), logging estructurado (structlog), serialización binaria (msgpack), filtros de huellas (cuckoo-filter) y exportación de reportes PDF (reportlab).
 
    f) Componentes de Infraestructura y Ejecución (Python Runtime, Docker, NGINX, HAProxy):
       - Licencia: Python Software Foundation License (PSFL), BSD 2-Clause License, GPLv2 / LGPLv2.1.

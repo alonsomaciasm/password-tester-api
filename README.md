@@ -22,7 +22,10 @@ Para proteger la privacidad del usuario, la API implementa el modelo de **k-Anon
 ## 🎯 Características Principales
 
 
-- **Privacidad Absoluta (k-Anonymity)**: La contraseña **NUNCA** viaja en texto plano a la API. El cliente genera localmente el hash SHA-256 y envía únicamente los primeros 5 caracteres hexadecimales (`GET /api/v1/pwned/range/{prefix}`).
+- **Aceleración ASGI en Rust (`granian`) y Serialización Ultrarrápida (`orjson`)**: Servidor web ASGI nativo en Rust con serialización de respuestas JSON optimizada en C/Rust.
+- **Servidor MCP (Model Context Protocol)**: Exposición de herramientas de evaluación e inspección k-Anonymity para agentes de Inteligencia Artificial (`app/mcp_server.py`).
+- **Privacidad Absoluta ($k$-Anonymity & PII Zero)**: La contraseña **NUNCA** viaja en texto plano a la API ni se registra en logs. Hashing y filtrado de datos sensibles en el pipeline de auditoría.
+- **Trazabilidad Distribuida (`X-Request-ID`)**: Generación y propagación automática de Correlation IDs en cabeceras de respuesta y logs de auditoría.
 - **Cálculo de Entropía ($E = L \cdot \log_2 R$)**: Endpoint para evaluar la fortaleza de aleatoriedad en bits conforme al estándar **NIST SP 800-63B** (`POST /api/v1/strength/assess`).
 - **Generador de Passphrases Seguras**: Endpoint para crear frases de contraseña memorables y de alta entropía (`POST /api/v1/generate/passphrase`).
 - **Motores de Búsqueda Alternables (`SEARCH_ENGINE`)**:
@@ -30,7 +33,7 @@ Para proteger la privacidad del usuario, la API implementa el modelo de **k-Anon
   - `linear_text`: Lectura secuencial estándar $O(N)$.
 - **Autenticación Híbrida Configurable**: Soporta modo de uso público o mediante cabecera `X-API-Key` (`REQUIRE_API_KEY=true`) y administración con `X-Admin-Token`.
 - **Actualizaciones Automáticas & Persistencia Externa**: Tarea programada interna (Cron mensual) que actualiza el diccionario e indiza los datos en el Host (`./data`).
-- **Docker Hardening**: Contenedor multi-stage ejecutado bajo usuario no-root (`appuser`), capacidades del kernel eliminadas (`cap_drop: ALL`) y puerto enlazado a `127.0.0.1`.
+- **Docker Hardening**: Contenedor único multi-stage ejecutado bajo usuario no-root (`appuser`), capacidades del kernel eliminadas (`cap_drop: ALL`) y servidor Granian ASGI.
 - **Auditoría de Logs Diarios**: Sistema de logs rotativos diarios a las 00:00 UTC con compresión `.zip` y 30 días de retención en `./data/logs/app.log`.
 
 ---

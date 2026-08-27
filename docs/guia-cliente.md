@@ -172,3 +172,20 @@ async function assessStrength(password) {
 1. **Jamás enviar contraseñas por parámetro `POST` o `GET` a la API**: Toda aplicación que consuma esta API debe calcular el hash SHA-256 de forma **local** antes de realizar la llamada HTTP.
 2. **Uso de WebCrypto API o Librerías Nativas**: Utilizar APIs nativas del lenguaje o navegador (`crypto.subtle` en JS, `java.security.MessageDigest` en Android/Java, `CryptoKit` en iOS/Swift) para garantizar un cálculo de hash rápido y seguro.
 3. **Manejar Errores y Degradación Elegante**: Si la API responde con un código `429 Too Many Requests`, la aplicación cliente debe continuar permitiendo la experiencia del usuario e informar temporalmente que la verificación está en pausa.
+4. **Propagación de Trazabilidad (`X-Request-ID`)**: Las aplicaciones integradoras pueden incluir la cabecera `X-Request-ID` para correlacionar trazas de auditoría end-to-end.
+
+---
+
+## 5. Integración con Agentes de Inteligencia Artificial (MCP Protocol)
+
+Para integrar las capacidades de auditoría en agentes de IA (Claude, Antigravity, etc.), se puede ejecutar el servidor **MCP (Model Context Protocol)** incluido en `app/mcp_server.py`:
+
+```bash
+PYTHONPATH=. python3 app/mcp_server.py
+```
+
+### Herramientas MCP Disponibles:
+- `assess_password_strength`: Evalúa entropía NIST a partir de metadatos de longitud y juegos de caracteres.
+- `check_pwned_k_anonymity`: Consulta la base k-Anonymity mediante el prefijo de 5 caracteres HEX.
+- `generate_secure_passphrase`: Genera frases de contraseña seguras multilingües (NIST SP 800-63B).
+

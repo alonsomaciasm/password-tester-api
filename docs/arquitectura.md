@@ -15,11 +15,11 @@ La **Password Tester API** es un microservicio diseñado desde los principios de
 
 ```mermaid
 flowchart TD
-    Client["Cliente / Frontend"] -->|"1. Envía primeros 5 caracteres HEX de SHA-256"| NGINX["NGINX Reverse Proxy / Rate Limit"]
-    NGINX -->|"2. HTTP Request"| FastAPI["FastAPI App / Uvicorn Workers"]
+    Client["Cliente / Agent IA (MCP)"] -->|"1. Envía prefijo 5 HEX SHA-256 o Tool Call"| Granian["Granian ASGI (Rust) + X-Request-ID"]
+    Granian -->|"2. HTTP / ORJSON Response"| FastAPI["FastAPI App + MCP Server"]
     
-    subgraph "FastAPI App"
-        SecurityMW["Security Headers Middleware"] --> Router["API Router v1"]
+    subgraph "FastAPI App & MCP Server"
+        SecurityMW["AccessLogger & Security Headers"] --> Router["API Router v1 & MCP Tools"]
         Router -->|"/strength/assess"| EntropyEngine["Motor de Entropía y zxcvbn"]
         Router -->|"/pwned/range/{prefix}"| PwnedService["Service k-Anonymity"]
         

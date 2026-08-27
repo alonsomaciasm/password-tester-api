@@ -11,13 +11,16 @@ mindmap
   root((Ciberseguridad API))
     Privacidad
       k-Anonymity (SHA-256 K-Prefix)
-      Zero PII Logging
+      Zero PII Logging (PIIScrubber en structlog)
       Arquitectura Stateless
     Seguridad de Red y HTTP
+      Servidor ASGI Granian en Rust (Hardened)
+      Trazabilidad Correlation ID (X-Request-ID)
+      Respuestas ultrarrápidas C/Rust (orjson)
       OWASP Security Headers (CSP, HSTS, DENY)
       Rate Limiting Anti-DDoS (slowapi)
-      Ocultación de firmas (Server: PasswordTesterAPI)
       Autenticación Híbrida (X-API-Key / X-Admin-Token)
+      Integración segura de agentes IA (MCP Tool Server)
     Hardening de Contenedores (Docker)
       Inmutabilidad read_only true
       Memoria temporal RAM tmpfs noexec
@@ -27,8 +30,8 @@ mindmap
       Binding privado 127.0.0.1
     Calidad de Código y Auditoría
       Escaneo SAST con Bandit (0 hallazgos)
-      Logs diarios rotativos con compresión .zip (30 días)
-      diagnose=False (sin fuga de memoria en tracebacks)
+      Logs de auditoría PII-Zero (structlog / loguru)
+      diagnose=False (sin fuga de datos en tracebacks)
 ```
 
 ---

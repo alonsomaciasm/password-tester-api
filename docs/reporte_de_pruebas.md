@@ -35,20 +35,21 @@ Se evaluó la aceleración algorítmica del motor `binary_mmap` frente a búsque
 
 ## 3. Resultados de la Suite de Pruebas Automatizadas (`pytest`)
 
-Se ejecutó la suite completa de 9 pruebas de integración y componentes:
+Se ejecutó la suite completa de 10 pruebas de integración y componentes:
 
 ```text
-tests/test_api.py::test_health_check PASSED                              [ 11%]
-tests/test_api.py::test_prometheus_metrics_endpoint PASSED               [ 22%]
-tests/test_api.py::test_passphrase_multilanguage PASSED                  [ 33%]
-tests/test_api.py::test_assess_strength PASSED                           [ 44%]
-tests/test_api.py::test_binary_mmap_search_engine_with_bloom PASSED      [ 55%]
-tests/test_api.py::test_linear_text_search_engine PASSED                 [ 66%]
-tests/test_api.py::test_hybrid_api_key_auth PASSED                       [ 77%]
-tests/test_api.py::test_admin_reload_endpoint PASSED                     [ 88%]
-tests/test_api.py::test_download_status_endpoint PASSED                  [100%]
+tests/test_api.py::test_health_check PASSED                              [ 10%]
+tests/test_api.py::test_prometheus_metrics_endpoint PASSED               [ 20%]
+tests/test_api.py::test_passphrase_multilanguage PASSED                  [ 30%]
+tests/test_api.py::test_assess_strength PASSED                           [ 40%]
+tests/test_api.py::test_binary_mmap_search_engine_with_bloom PASSED      [ 50%]
+tests/test_api.py::test_linear_text_search_engine PASSED                 [ 60%]
+tests/test_api.py::test_hybrid_api_key_auth PASSED                       [ 70%]
+tests/test_api.py::test_admin_reload_endpoint PASSED                     [ 80%]
+tests/test_api.py::test_download_status_endpoint PASSED                  [ 90%]
+tests/test_api.py::test_request_id_tracing PASSED                        [100%]
 
-========================= 9 passed in 1.20s =========================
+======================== 10 passed in 1.17s ========================
 ```
 
 ---

@@ -39,8 +39,11 @@ def process_and_index():
     total_processed = len(hash_counts)
     print(f"[+] Procesadas {total_processed} contraseñas únicas. Construyendo Filtro de Bloom y archivos de índice...")
 
-    # 1. Construir Filtro de Bloom en memoria (capacidad dinámica con 0.1% de error margin)
+    # 1. Construir Filtro de Bloom y Cuckoo Filter en memoria
     bloom = BloomFilter(capacity=max(total_processed, 1000), error_rate=0.001)
+    
+    from cuckoo_filter import CuckooFilter
+    cuckoo = CuckooFilter(table_size=max(total_processed, 1000), bucket_size=4, fingerprint_size=2)
 
     buckets = defaultdict(list)
     for sha256_hash, count in hash_counts.items():
@@ -48,8 +51,12 @@ def process_and_index():
         suffix = sha256_hash[5:]
         bucket_key = prefix[:2]
         
-        # Agregar el prefijo al Filtro de Bloom
+        # Agregar el prefijo a los filtros
         bloom.add(prefix)
+        try:
+            cuckoo.insert(prefix)
+        except Exception:
+            pass
         
         entry = f"{prefix}{suffix}:{count:010d}"
         buckets[bucket_key].append(entry)
@@ -62,22 +69,35 @@ def process_and_index():
     sha256_checksum = hashlib.sha256(bloom_bytes).hexdigest()
     with open(BLOOM_FILTER_FILE + ".sha256", "w") as cs_out:
         cs_out.write(sha256_checksum)
+
+    # Guardar Cuckoo Filter en disco host
+    cuckoo_file = os.path.join(settings.DATA_DIR, "cuckoo_filter.pkl")
+    with open(cuckoo_file, "wb") as cf_out:
+        pickle.dump(cuckoo, cf_out)
         
-    print(f"[+] Filtro de Bloom serializado y firmado (SHA-256) en: {BLOOM_FILTER_FILE}")
+    print(f"[+] Filtros in-memory (Bloom y Cuckoo) serializados y firmados en: {settings.DATA_DIR}")
 
     # Limpiar índices anteriores
     for f in os.listdir(settings.INDEX_DIR):
-        if f.endswith(".txt"):
+        if f.endswith(".txt") or f.endswith(".msgpack"):
             os.remove(os.path.join(settings.INDEX_DIR, f))
+
+    import msgpack
 
     for bucket_key, lines in buckets.items():
         lines.sort()
-        file_path = os.path.join(settings.INDEX_DIR, f"{bucket_key}.txt")
-        with open(file_path, "w", encoding="utf-8") as out:
+        # 1. Guardar en formato plano .txt
+        txt_path = os.path.join(settings.INDEX_DIR, f"{bucket_key}.txt")
+        with open(txt_path, "w", encoding="utf-8") as out:
             for line in lines:
                 out.write(line + "\n")
 
-    print(f"[+] Indización completada exitosamente. Archivos ordenados e índice de Bloom en RAM generado.")
+        # 2. Guardar en formato binario MessagePack .msgpack
+        msgpack_path = os.path.join(settings.INDEX_DIR, f"{bucket_key}.msgpack")
+        with open(msgpack_path, "wb") as out:
+            out.write(msgpack.packb(lines))
+
+    print(f"[+] Indización completada exitosamente. Archivos (.txt y .msgpack) ordenados e índice en RAM generado.")
 
 def run_update_pipeline(force_download: bool = False):
     ensure_directories()

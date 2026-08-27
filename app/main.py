@@ -47,11 +47,14 @@ async def lifespan(app: FastAPI):
 
 limiter = Limiter(key_func=get_remote_address, default_limits=[settings.RATE_LIMIT_DEFAULT])
 
+from fastapi.responses import ORJSONResponse
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     description="API de alta velocidad diseñada desde la privacidad (k-Anonymity) para probar la viabilidad y exposición de contraseñas.",
+    default_response_class=ORJSONResponse,
     lifespan=lifespan
 )
 

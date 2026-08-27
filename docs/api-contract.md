@@ -6,7 +6,12 @@ Este documento define la especificación técnica OpenAPI/REST, los esquemas de 
 
 ## 1. Estándar de Respuestas y Formato Global
 
-Todas las respuestas de la API utilizan la cabecera `Content-Type: application/json`.
+Todas las respuestas de la API utilizan la cabecera `Content-Type: application/json` con serialización binaria nativa en Rust via `orjson`.
+
+Adicionalmente, cada petición incluye y retorna un identificador de trazabilidad único en la cabecera `X-Request-ID`.
+
+### 1.0 Integración MCP (Model Context Protocol)
+El archivo `app/mcp_server.py` expone las herramientas `assess_password_strength`, `check_pwned_k_anonymity` y `generate_secure_passphrase` vía stdio para consumo por agentes de IA.
 
 ### 1.1 Estructura Estándar de Respuesta Exitosa
 ```json

@@ -13,11 +13,11 @@ En entornos de producción de tráfico masivo (millones de peticiones diarias), 
 graph TD
     Client[Clientes Web / Apps / Microservicios] -->|HTTPS 443| LB[Balanceador de Carga: NGINX / HAProxy]
     
-    subgraph Cluster API (FastAPI / Docker)
-        LB -->|HTTP 8000 / Round Robin| API1[Nodo API 1]
-        LB -->|HTTP 8000 / Round Robin| API2[Nodo API 2]
-        LB -->|HTTP 8000 / Round Robin| API3[Nodo API 3]
-        LB -->|HTTP 8000 / Round Robin| APIN[Nodo API N]
+    subgraph Cluster API (Granian ASGI Rust / FastAPI / Docker)
+        LB -->|HTTP 8000 / Round Robin| API1[Nodo Granian API 1]
+        LB -->|HTTP 8000 / Round Robin| API2[Nodo Granian API 2]
+        LB -->|HTTP 8000 / Round Robin| API3[Nodo Granian API 3]
+        LB -->|HTTP 8000 / Round Robin| APIN[Nodo Granian API N]
     end
 
     subgraph Almacenamiento Compartido (Read-Only)

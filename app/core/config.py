@@ -21,9 +21,15 @@ class Settings(BaseSettings):
     # Motor de Búsqueda para k-Anonymity ("binary_mmap" [ultra-rápido O(log N)] o "linear_text" [estándar O(N)])
     SEARCH_ENGINE: str = "binary_mmap"
     USE_BLOOM_FILTER: bool = True
-    
-    # Modo Híbrido de Autenticación por API Key
+    # Feature Flags para Tecnologías Avanzadas en Python (Control de Fallback)
+    USE_L1_CACHE: bool = True
+    L1_CACHE_MAXSIZE: int = 4096
+    FILTER_ENGINE: str = "bloom"  # "bloom" (pybloom-live) o "cuckoo" (cuckoo-filter)
+    STORAGE_FORMAT: str = "text"   # "text" (.txt) o "msgpack" (.msgpack)
+    LOG_ENGINE: str = "structlog" # "structlog" o "loguru"
+    ENABLE_PDF_EXPORTS: bool = True
 
+    # Modo Híbrido de Autenticación por API Key
     REQUIRE_API_KEY: bool = False
     API_KEY_SECRET: str = "secret-client-api-key-12345"
     ADMIN_TOKEN_SECRET: str = "secret-admin-token-67890"
