@@ -105,5 +105,5 @@ async def serve_dashboard():
     return {"message": "Password Tester API", "version": settings.VERSION}
 
 @app.get("/health", tags=["health"])
-def health_check():
+async def health_check():
     return {"status": "ok", "version": settings.VERSION}
